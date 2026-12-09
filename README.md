@@ -32,11 +32,15 @@ Each generated sample contains one morphology. Diameters are monodisperse or log
 **Equation (2)**
 
 ```math
-\begin{aligned}
-s_{\ln}^{2} &= \ln(1+c_v^2), \\
-m_{\ln} &= \ln\!\left(\frac{m}{d_0}\right)-\frac{s_{\ln}^{2}}{2}, \\
-d_A &= d_0\exp(m_{\ln}+s_{\ln}Z), \qquad Z\sim\mathcal{N}(0,1).
-\end{aligned}
+s_{\ln}^{2} = \ln(1+c_v^2).
+```
+
+```math
+m_{\ln} = \ln\!\left(\frac{m}{d_0}\right)-\frac{s_{\ln}^{2}}{2}.
+```
+
+```math
+d_A = d_0\exp(m_{\ln}+s_{\ln}Z), \qquad Z\sim\mathcal{N}(0,1).
 ```
 
 where $`d_0=1`$ nm makes the logarithm dimensionless. The realized finite sample need not have exactly the requested mean or CV. Particles are placed without overlap using conservative enclosing circles and a prescribed gap. An impossible packing raises an error; it does not silently discard particles.
@@ -48,9 +52,9 @@ where $`d_0=1`$ nm makes the logarithm dimensionless. The realized finite sample
 | Sphere | $`R=d_A/2`$ | $`2\sqrt{\max(0,R^2-u^2-v^2)}`$ | $`4\pi R^3/3`$; $`F_{\max}=F_{\min}=2R`$ |
 | Prolate ellipsoid; long axis in image plane | $`a=d_A\sqrt{\eta}/2`$; $`b=c=d_A/(2\sqrt{\eta})`$ | $`2c\sqrt{\max(0,1-u^2/a^2-v^2/b^2)}`$ | $`4\pi abc/3`$; $`F_{\max}=2a`$, $`F_{\min}=2b`$ |
 | Spherocylinder; long axis in image plane | $`r=\sqrt{A/[\pi+4(\eta-1)]}`$; straight half-length $`s=r(\eta-1)`$ | $`2\sqrt{\max(0,r^2-v^2-[\max(\lvert u\rvert-s,0)]^2)}`$ | $`2\pi r^2s+4\pi r^3/3`$; $`F_{\max}=2(s+r)`$, $`F_{\min}=2r`$ |
-| Regular hexagonal prism; face-on | Circumradius $`R_h=\sqrt{2A/(3\sqrt3)}`$; thickness $`H=\tau d_A`$ | $`H`$ inside the hexagon; zero outside | $`AH`$; $`F_{\max}=2R_h`$, $`F_{\min}=\sqrt3R_h`$ |
+| Regular hexagonal prism; face-on | Circumradius $`R_h=\sqrt{2A/(3\sqrt{3})}`$; thickness $`H=\tau d_A`$ | $`H`$ inside the hexagon; zero outside | $`AH`$; $`F_{\max}=2R_h`$, $`F_{\min}=\sqrt{3}R_h`$ |
 
-The hexagon interior satisfies $`\lvert v\rvert\leq\sqrt3R_h/2`$ and $`\lvert u\rvert+\lvert v\rvert/\sqrt3\leq R_h`$. In-plane orientations can be fixed or random. Out-of-plane tilt is not modeled. Equal $`d_A`$ fixes projected area, but does **not** fix particle volume or central thickness; consequently, equal-area shapes can produce different contrast.
+The hexagon interior satisfies $`\lvert v\rvert\leq\sqrt{3}R_h/2`$ and $`\lvert u\rvert+\lvert v\rvert/\sqrt{3}\leq R_h`$. In-plane orientations can be fixed or random. Out-of-plane tilt is not modeled. Equal $`d_A`$ fixes projected area, but does **not** fix particle volume or central thickness; consequently, equal-area shapes can produce different contrast.
 
 ![Four equal-area morphologies and their noiseless transmission](docs/scientific/figures/figure_1_morphologies.png)
 
@@ -73,10 +77,11 @@ A normalized Gaussian intensity point-spread function (PSF) represents effective
 **Equation (4)**
 
 ```math
-\begin{aligned}
-G_{\sigma_b}(x,y) &= \frac{\exp[-(x^2+y^2)/(2\sigma_b^2)]}{2\pi\sigma_b^2}, \\
-\bar{T}_{ij} &= \frac{1}{p^2}\int_{\text{pixel }ij}(G_{\sigma_b}*T)(x,y)\,\mathrm{d}x\,\mathrm{d}y.
-\end{aligned}
+G_{\sigma_b}(x,y) = \frac{\exp[-(x^2+y^2)/(2\sigma_b^2)]}{2\pi\sigma_b^2}.
+```
+
+```math
+\bar{T}_{ij} = \frac{1}{p^2}\int_{\mathrm{pixel}\,ij}(G_{\sigma_b}*T)(x,y)\,\mathrm{d}x\,\mathrm{d}y.
 ```
 
 The blur width $`\sigma_b`$ and pixel size $`p`$ are in nm. When $`\sigma_b=0`$, the convolution is omitted. The numerical implementation samples thickness at subpixel midpoints with spacing $`p/q`$, blurs transmission with a kernel truncated at approximately four standard deviations, and averages each $`q\times q`$ block. Outside the simulated field, the blur uses the uniform background $`T_b`$.
@@ -87,7 +92,7 @@ Incident electron dose $`D_e`$ is the number of incident electrons per specimen 
 
 ```math
 \lambda_{ij}=D_e p^2\bar{T}_{ij}, \qquad
-N_{ij}\sim\operatorname{Poisson}(\lambda_{ij}).
+N_{ij}\sim\mathrm{Poisson}(\lambda_{ij}).
 ```
 
 Counts in different pixels are sampled independently. The image supplied to the analysis is
@@ -95,11 +100,15 @@ Counts in different pixels are sampled independently. The image supplied to the 
 **Equation (6)**
 
 ```math
-\begin{aligned}
-I_{ij} &= \frac{N_{ij}}{D_e p^2}, \\
-\mathbb{E}[I_{ij}] &= \bar{T}_{ij}, \\
-\operatorname{Var}(I_{ij}) &= \frac{\bar{T}_{ij}}{D_e p^2}.
-\end{aligned}
+I_{ij} = \frac{N_{ij}}{D_e p^2}.
+```
+
+```math
+\mathbb{E}[I_{ij}] = \bar{T}_{ij}.
+```
+
+```math
+\mathrm{Var}(I_{ij}) = \frac{\bar{T}_{ij}}{D_e p^2}.
 ```
 
 Thus, reducing pixel size improves spatial sampling but decreases electrons per pixel at fixed area dose. For example, $`D_e=2000`$ electrons/nm<sup>2</sup>, $`p=0.2`$ nm, and $`\bar T=0.7`$ give 56 expected electrons per pixel. Also, 1 electron/angstrom<sup>2</sup> equals 100 electrons/nm<sup>2</sup>. Real detector modulation transfer and detective quantum efficiency can alter this ideal relationship [4]; these effects are not included here.
@@ -113,10 +122,11 @@ Even a noise-free sphere does not necessarily produce its full geometric diamete
 **Equation (7)**
 
 ```math
-\begin{aligned}
-t_* &= -\frac{\ln(1-C_*)}{\mu}, \\
-d_{\mathrm{threshold}} &= 2\sqrt{R^2-(t_*/2)^2}, \qquad 0<t_*<2R.
-\end{aligned}
+t_* = -\frac{\ln(1-C_*)}{\mu}.
+```
+
+```math
+d_{\mathrm{threshold}} = 2\sqrt{R^2-(t_*/2)^2}, \qquad 0\lt t_*\lt 2R.
 ```
 
 The measured boundary lies inside the true projected boundary because the sphere becomes thinner toward its edge. If the cutoff exceeds the central contrast, no finite-area particle is detected. Equation (7) applies to an isolated sphere with no blur or noise and with morphology and watershed disabled. It is a controlled benchmark, not a prediction for the default contrast-enhanced Otsu workflow.
@@ -195,10 +205,11 @@ For matched diameters $`d_i`$ and $`\hat d_i`$, the relative RMSE and population
 **Equation (9)**
 
 ```math
-\begin{aligned}
-\mathrm{rRMSE} &= 100\sqrt{\frac{1}{M}\sum_{i=1}^{M}\left(\frac{\hat{d}_i-d_i}{d_i}\right)^2}, \\
-B_{\mathrm{pop}} &= 100\left(\frac{\overline{\hat{d}}_{\text{all detections}}}{\overline{d}_{\text{all truth}}}-1\right).
-\end{aligned}
+\mathrm{rRMSE} = 100\sqrt{\frac{1}{M}\sum_{i=1}^{M}\left(\frac{\hat{d}_i-d_i}{d_i}\right)^2}.
+```
+
+```math
+B_{\mathrm{pop}} = 100\left(\frac{\overline{\hat{d}}_{\mathrm{all\ detections}}}{\overline{d}_{\mathrm{all\ truth}}}-1\right).
 ```
 
 Both are percentages. Population bias includes all detected objects, so missed particles, spurious detections, and merged objects can alter it. Report it alongside recall, precision, matched bias/RMSE, distribution SD/CV, and split/merge counts. With no detections, precision and size errors are undefined (`NaN`), not zero; the run fails qualification. Feret errors are supplementary outputs and do not currently enter the pass criteria.
