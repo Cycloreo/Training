@@ -16,91 +16,108 @@ TEM size analysis depends on both the specimen and the definition of its image b
 
 The primary quantity is the area-equivalent circular diameter, with supplementary maximum and minimum Feret diameters:
 
-$$
-d_A=2\sqrt{A/\pi},\qquad r_F=F_{\max}/F_{\min}.
-\tag{1}
-$$
+**Equation (1)**
 
-Here, $A$ is projected area in nm$^2$; $d_A$, $F_{\max}$, and $F_{\min}$ are in nm; and $r_F$ is dimensionless. Feret diameters describe the maximum and minimum distances between parallel supporting lines. A sphere has $d_A=F_{\max}=F_{\min}$ equal to its geometric diameter. Other shapes require separate area and caliper measurements. The equivalent-ellipse axes returned by `regionprops` are based on second moments and should not be interpreted as physical rod length and width [2].
+```math
+d_A = 2\sqrt{\frac{A}{\pi}}, \qquad
+r_F = \frac{F_{\max}}{F_{\min}}.
+```
+
+Here, $`A`$ is projected area in nm<sup>2</sup>; $`d_A`$, $`F_{\max}`$, and $`F_{\min}`$ are in nm; and $`r_F`$ is dimensionless. Feret diameters describe the maximum and minimum distances between parallel supporting lines. A sphere has $`d_A=F_{\max}=F_{\min}`$ equal to its geometric diameter. Other shapes require separate area and caliper measurements. The equivalent-ellipse axes returned by `regionprops` are based on second moments and should not be interpreted as physical rod length and width [2].
 
 ### B. Particle populations and morphology
 
-Each generated sample contains one morphology. Diameters are monodisperse or lognormally distributed. For an arithmetic mean diameter $m$ and coefficient of variation $c_v$, the lognormal parameters are
+Each generated sample contains one morphology. Diameters are monodisperse or lognormally distributed. For an arithmetic mean diameter $`m`$ and coefficient of variation $`c_v`$, the lognormal parameters are
 
-$$
-s_{\ln}^2=\ln(1+c_v^2),\qquad
-m_{\ln}=\ln(m/d_0)-s_{\ln}^2/2,\qquad
-d_A=d_0\exp(m_{\ln}+s_{\ln}Z),\quad Z\sim\mathcal N(0,1),
-\tag{2}
-$$
+**Equation (2)**
 
-where $d_0=1$ nm makes the logarithm dimensionless. The realized finite sample need not have exactly the requested mean or CV. Particles are placed without overlap using conservative enclosing circles and a prescribed gap. An impossible packing raises an error; it does not silently discard particles.
+```math
+\begin{aligned}
+s_{\ln}^{2} &= \ln(1+c_v^2), \\
+m_{\ln} &= \ln\!\left(\frac{m}{d_0}\right)-\frac{s_{\ln}^{2}}{2}, \\
+d_A &= d_0\exp(m_{\ln}+s_{\ln}Z), \qquad Z\sim\mathcal{N}(0,1).
+\end{aligned}
+```
 
-**Table I. Analytic geometries at a specified area-equivalent diameter $d_A$.** Set $A=\pi d_A^2/4$. Coordinates $(u,v)$ are measured from the particle center in its rotated in-plane frame. The parameter $\eta\geq1$ is the projected length-to-width ratio for ellipsoids and rods; $\tau$ is plate thickness divided by $d_A$. All lengths are in nm.
+where $`d_0=1`$ nm makes the logarithm dimensionless. The realized finite sample need not have exactly the requested mean or CV. Particles are placed without overlap using conservative enclosing circles and a prescribed gap. An impossible packing raises an error; it does not silently discard particles.
 
-| Solid and orientation | Dimensions determined by $d_A$ | Beam-direction thickness $t(u,v)$ | Volume; true Feret dimensions |
+**Table I. Analytic geometries at a specified area-equivalent diameter $`d_A`$.** Set $`A=\pi d_A^2/4`$. Coordinates $`(u,v)`$ are measured from the particle center in its rotated in-plane frame. The parameter $`\eta\geq1`$ is the projected length-to-width ratio for ellipsoids and rods; $`\tau`$ is plate thickness divided by $`d_A`$. All lengths are in nm.
+
+| Solid and orientation | Dimensions determined by $`d_A`$ | Beam-direction thickness $`t(u,v)`$ | Volume; true Feret dimensions |
 | :--- | :--- | :--- | :--- |
-| Sphere | $R=d_A/2$ | $2\sqrt{\max(0,R^2-u^2-v^2)}$ | $4\pi R^3/3$; $F_{\max}=F_{\min}=2R$ |
-| Prolate ellipsoid; long axis in image plane | $a=d_A\sqrt{\eta}/2$; $b=c=d_A/(2\sqrt{\eta})$ | $2c\sqrt{\max(0,1-u^2/a^2-v^2/b^2)}$ | $4\pi abc/3$; $F_{\max}=2a$, $F_{\min}=2b$ |
-| Spherocylinder; long axis in image plane | $r=\sqrt{A/[\pi+4(\eta-1)]}$; straight half-length $s=r(\eta-1)$ | $2\sqrt{\max(0,r^2-v^2-[\max(\lvert u\rvert-s,0)]^2)}$ | $2\pi r^2s+4\pi r^3/3$; $F_{\max}=2(s+r)$, $F_{\min}=2r$ |
-| Regular hexagonal prism; face-on | Circumradius $R_h=\sqrt{2A/(3\sqrt3)}$; thickness $H=\tau d_A$ | $H$ inside the hexagon; zero outside | $AH$; $F_{\max}=2R_h$, $F_{\min}=\sqrt3R_h$ |
+| Sphere | $`R=d_A/2`$ | $`2\sqrt{\max(0,R^2-u^2-v^2)}`$ | $`4\pi R^3/3`$; $`F_{\max}=F_{\min}=2R`$ |
+| Prolate ellipsoid; long axis in image plane | $`a=d_A\sqrt{\eta}/2`$; $`b=c=d_A/(2\sqrt{\eta})`$ | $`2c\sqrt{\max(0,1-u^2/a^2-v^2/b^2)}`$ | $`4\pi abc/3`$; $`F_{\max}=2a`$, $`F_{\min}=2b`$ |
+| Spherocylinder; long axis in image plane | $`r=\sqrt{A/[\pi+4(\eta-1)]}`$; straight half-length $`s=r(\eta-1)`$ | $`2\sqrt{\max(0,r^2-v^2-[\max(\lvert u\rvert-s,0)]^2)}`$ | $`2\pi r^2s+4\pi r^3/3`$; $`F_{\max}=2(s+r)`$, $`F_{\min}=2r`$ |
+| Regular hexagonal prism; face-on | Circumradius $`R_h=\sqrt{2A/(3\sqrt3)}`$; thickness $`H=\tau d_A`$ | $`H`$ inside the hexagon; zero outside | $`AH`$; $`F_{\max}=2R_h`$, $`F_{\min}=\sqrt3R_h`$ |
 
-The hexagon interior satisfies $\lvert v\rvert\leq\sqrt3R_h/2$ and $\lvert u\rvert+\lvert v\rvert/\sqrt3\leq R_h$. In-plane orientations can be fixed or random. Out-of-plane tilt is not modeled. Equal $d_A$ fixes projected area, but does **not** fix particle volume or central thickness; consequently, equal-area shapes can produce different contrast.
+The hexagon interior satisfies $`\lvert v\rvert\leq\sqrt3R_h/2`$ and $`\lvert u\rvert+\lvert v\rvert/\sqrt3\leq R_h`$. In-plane orientations can be fixed or random. Out-of-plane tilt is not modeled. Equal $`d_A`$ fixes projected area, but does **not** fix particle volume or central thickness; consequently, equal-area shapes can produce different contrast.
 
 ![Four equal-area morphologies and their noiseless transmission](docs/scientific/figures/figure_1_morphologies.png)
 
-**FIG. 1.** Noiseless forward-model images of particles with $d_A=7$ nm and equal projected area, 38.4845 nm$^2$. Ellipsoid and rod aspect ratios are 3; plate thickness is 1.4 nm. In-plane angles are 0, 37, 71, and 23 degrees, respectively. Parameters: $\mu=0.10$ nm$^{-1}$, $T_b=0.9$, $\sigma_b=0.27$ nm, $p=0.2$ nm, and supersampling $q=4$. Images come from the independent numerical fixture used in the MATLAB comparison; the common grayscale represents transmission. These are forward-model examples, not segmented MATLAB results. Original figure generated for this project.
+**FIG. 1.** Noiseless forward-model images of particles with $`d_A=7`$ nm and equal projected area, 38.4845 nm<sup>2</sup>. Ellipsoid and rod aspect ratios are 3; plate thickness is 1.4 nm. In-plane angles are 0, 37, 71, and 23 degrees, respectively. Parameters: $`\mu=0.10`$ nm<sup>-1</sup>, $`T_b=0.9`$, $`\sigma_b=0.27`$ nm, $`p=0.2`$ nm, and supersampling $`q=4`$. Images come from the independent numerical fixture used in the MATLAB comparison; the common grayscale represents transmission. These are forward-model examples, not segmented MATLAB results. Original figure generated for this project.
 
 ### C. Effective bright-field image formation
 
 For a uniform material, thickness is converted into transmission by
 
-$$
-T(x,y)=T_b\exp[-\mu t(x,y)].
-\tag{3}
-$$
+**Equation (3)**
 
-$T$ and $T_b$ are dimensionless transmitted fractions relative to incident electrons, and $\mu$ is an effective attenuation coefficient in nm$^{-1}$. Scattering-contrast thickness measurements support an exponential approximation under appropriate conditions [3]. In this application, $\mu$ represents removal of electrons from the modeled bright-field signal; it is not an absorption-only coefficient or a calibrated universal material constant. The default value is illustrative.
+```math
+T(x,y)=T_b\exp[-\mu t(x,y)].
+```
+
+$`T`$ and $`T_b`$ are dimensionless transmitted fractions relative to incident electrons, and $`\mu`$ is an effective attenuation coefficient in nm<sup>-1</sup>. Scattering-contrast thickness measurements support an exponential approximation under appropriate conditions [3]. In this application, $`\mu`$ represents removal of electrons from the modeled bright-field signal; it is not an absorption-only coefficient or a calibrated universal material constant. The default value is illustrative.
 
 A normalized Gaussian intensity point-spread function (PSF) represents effective blur, followed by pixel-area averaging:
 
-$$
-G_{\sigma_b}(x,y)=\frac{\exp[-(x^2+y^2)/(2\sigma_b^2)]}{2\pi\sigma_b^2},\qquad
-\bar T_{ij}=\frac{1}{p^2}\int_{\text{pixel }ij}(G_{\sigma_b}*T)(x,y)\,\mathrm dx\,\mathrm dy.
-\tag{4}
-$$
+**Equation (4)**
 
-The blur width $\sigma_b$ and pixel size $p$ are in nm. When $\sigma_b=0$, the convolution is omitted. The numerical implementation samples thickness at subpixel midpoints with spacing $p/q$, blurs transmission with a kernel truncated at approximately four standard deviations, and averages each $q\times q$ block. Outside the simulated field, the blur uses the uniform background $T_b$.
+```math
+\begin{aligned}
+G_{\sigma_b}(x,y) &= \frac{\exp[-(x^2+y^2)/(2\sigma_b^2)]}{2\pi\sigma_b^2}, \\
+\bar{T}_{ij} &= \frac{1}{p^2}\int_{\text{pixel }ij}(G_{\sigma_b}*T)(x,y)\,\mathrm{d}x\,\mathrm{d}y.
+\end{aligned}
+```
 
-Incident electron dose $D_e$ is the number of incident electrons per specimen area, in electrons/nm$^2$. It is converted into the expected transmitted count in a pixel by
+The blur width $`\sigma_b`$ and pixel size $`p`$ are in nm. When $`\sigma_b=0`$, the convolution is omitted. The numerical implementation samples thickness at subpixel midpoints with spacing $`p/q`$, blurs transmission with a kernel truncated at approximately four standard deviations, and averages each $`q\times q`$ block. Outside the simulated field, the blur uses the uniform background $`T_b`$.
 
-$$
-\lambda_{ij}=D_e p^2\bar T_{ij},\qquad N_{ij}\sim\operatorname{Poisson}(\lambda_{ij}).
-\tag{5}
-$$
+Incident electron dose $`D_e`$ is the number of incident electrons per specimen area, in electrons/nm<sup>2</sup>. It is converted into the expected transmitted count in a pixel by
+
+**Equation (5)**
+
+```math
+\lambda_{ij}=D_e p^2\bar{T}_{ij}, \qquad
+N_{ij}\sim\operatorname{Poisson}(\lambda_{ij}).
+```
 
 Counts in different pixels are sampled independently. The image supplied to the analysis is
 
-$$
-I_{ij}=\frac{N_{ij}}{D_e p^2},\qquad
-\mathbb E[I_{ij}]=\bar T_{ij},\qquad
-\operatorname{Var}(I_{ij})=\frac{\bar T_{ij}}{D_e p^2}.
-\tag{6}
-$$
+**Equation (6)**
 
-Thus, reducing pixel size improves spatial sampling but decreases electrons per pixel at fixed area dose. For example, $D_e=2000$ electrons/nm$^2$, $p=0.2$ nm, and $\bar T=0.7$ give 56 expected electrons per pixel. Also, 1 electron/angstrom$^2$ equals 100 electrons/nm$^2$. Real detector modulation transfer and detective quantum efficiency can alter this ideal relationship [4]; these effects are not included here.
+```math
+\begin{aligned}
+I_{ij} &= \frac{N_{ij}}{D_e p^2}, \\
+\mathbb{E}[I_{ij}] &= \bar{T}_{ij}, \\
+\operatorname{Var}(I_{ij}) &= \frac{\bar{T}_{ij}}{D_e p^2}.
+\end{aligned}
+```
+
+Thus, reducing pixel size improves spatial sampling but decreases electrons per pixel at fixed area dose. For example, $`D_e=2000`$ electrons/nm<sup>2</sup>, $`p=0.2`$ nm, and $`\bar T=0.7`$ give 56 expected electrons per pixel. Also, 1 electron/angstrom<sup>2</sup> equals 100 electrons/nm<sup>2</sup>. Real detector modulation transfer and detective quantum efficiency can alter this ideal relationship [4]; these effects are not included here.
 
 This is an effective mass-thickness/amplitude-contrast model. It does not calculate coherent propagation, diffraction contrast, a contrast-transfer function, accelerating-voltage dependence, or defocus. The blur control must therefore be interpreted as an effective spatial width, not a microscope defocus setting.
 
 ### D. An analytical size-bias benchmark
 
-Even a noise-free sphere does not necessarily produce its full geometric diameter after thresholding. For radius $R$, relative contrast is $C(r)=1-\exp[-2\mu\sqrt{R^2-r^2}]$. A fixed contrast cutoff $C_*$ selects a minimum thickness and an apparent diameter:
+Even a noise-free sphere does not necessarily produce its full geometric diameter after thresholding. For radius $`R`$, relative contrast is $`C(r)=1-\exp[-2\mu\sqrt{R^2-r^2}]`$. A fixed contrast cutoff $`C_*`$ selects a minimum thickness and an apparent diameter:
 
-$$
-t_*=-\frac{\ln(1-C_*)}{\mu},\qquad
-d_{\mathrm{threshold}}=2\sqrt{R^2-(t_*/2)^2},\quad 0<t_*<2R.
-\tag{7}
-$$
+**Equation (7)**
+
+```math
+\begin{aligned}
+t_* &= -\frac{\ln(1-C_*)}{\mu}, \\
+d_{\mathrm{threshold}} &= 2\sqrt{R^2-(t_*/2)^2}, \qquad 0<t_*<2R.
+\end{aligned}
+```
 
 The measured boundary lies inside the true projected boundary because the sphere becomes thinner toward its edge. If the cutoff exceeds the central contrast, no finite-area particle is detected. Equation (7) applies to an isolated sphere with no blur or noise and with morphology and watershed disabled. It is a controlled benchmark, not a prediction for the default contrast-enhanced Otsu workflow.
 
@@ -128,17 +145,17 @@ The app requires a graphical MATLAB desktop. `result = runDemo;` runs a noninter
 
 | Group | Input and units | Default |
 | :--- | :--- | :--- |
-| Population | Count; mean $d_A$ (nm); arithmetic CV | 60; 7; 0.15 |
+| Population | Count; mean $`d_A`$ (nm); arithmetic CV | 60; 7; 0.15 |
 | Distribution and shape | Distribution; morphology | Lognormal; sphere |
-| Shape controls | Ellipsoid/rod $\eta$; plate $\tau$ | 2.5; 0.3, used only for the relevant shape |
+| Shape controls | Ellipsoid/rod $`\eta`$; plate $`\tau`$ | 2.5; 0.3, used only for the relevant shape |
 | Geometry | Square field width; gap; edge margin (nm) | 160; 3; 8 |
 | Orientation | In-plane angle | Random; fixed-angle option available |
-| Image sampling | Pixel size $p$ (nm/pixel); supersampling $q$ | 0.2; 4 |
-| Signal | $D_e$ (electrons/nm$^2$); $\mu$ (nm$^{-1}$); $T_b$ | 2000; 0.10; 0.9 |
-| Blur | Gaussian width $\sigma_b$ (nm) | 0.25 |
+| Image sampling | Pixel size $`p`$ (nm/pixel); supersampling $`q`$ | 0.2; 4 |
+| Signal | $`D_e`$ (electrons/nm<sup>2</sup>); $`\mu`$ (nm<sup>-1</sup>); $`T_b`$ | 2000; 0.10; 0.9 |
+| Blur | Gaussian width $`\sigma_b`$ (nm) | 0.25 |
 | Randomness | Sample seed; single-image noise seed | 42; 101 |
 | Analysis | Median width; morphology radius; h-min suppression (nm) | 1.0; 0.35; 0.25 |
-| Area filter | Minimum retained component area (nm$^2$) | 3 |
+| Area filter | Minimum retained component area (nm<sup>2</sup>) | 3 |
 
 In **Simulation**, choose the sample settings and click **Generate**. Keep **Lock current sample** selected when comparing imaging conditions. Change dose, pixel size, attenuation, background transmission, or blur, then click **Simulate & analyze**. The field width must be an integer multiple of pixel size; the supersampled image must remain within the configured 25-million-pixel limit.
 
@@ -154,7 +171,7 @@ The results show simulated intensity, true and detected contours, size distribut
 4. Apply watershed to the negative distance transform after h-minima suppression to reduce oversegmentation [6]. Relabel the remaining connected components.
 5. Measure area, centroid, perimeter, equivalent diameter, Feret dimensions, and supplementary shape descriptors using `regionprops` [2].
 
-In the default `physical` mode, filter lengths and area cutoffs are specified in nm or nm$^2$ and converted to pixels. The realized integer parameters are recorded. `legacy_pixels` instead uses the original parameter scales: a 10-by-10 median window, disk radius 5 pixels, minimum area 900 pixels, and h-minimum 1 pixel. It is an adapted implementation, not a claim of bitwise identity with the original full pipeline.
+In the default `physical` mode, filter lengths and area cutoffs are specified in nm or nm<sup>2</sup> and converted to pixels. The realized integer parameters are recorded. `legacy_pixels` instead uses the original parameter scales: a 10-by-10 median window, disk radius 5 pixels, minimum area 900 pixels, and h-minimum 1 pixel. It is an adapted implementation, not a claim of bitwise identity with the original full pipeline.
 
 The `fixed_contrast` mode bypasses enhancement and median filtering and thresholds raw transmission relative to a background estimated from border pixels. Morphology remains active unless explicitly disabled. The analytical benchmark disables morphology and watershed as required by Eq. (7).
 
@@ -164,20 +181,25 @@ Automation removes repeated manual tracing decisions, but retains algorithmic bi
 
 Truth remains a continuous geometric quantity. Pixel-center truth masks are used only to associate objects spatially. An overlap graph connects a true and detected object when their intersection is at least 15% of the smaller raster area. Only isolated one-to-one pairs with intersection-over-union (IoU) at least 0.25 are accepted. Split, merged, and complex associations do not contribute favorable matched-size errors.
 
-For $M$ accepted matches, $N_t$ true particles, and $N_d$ detections, the reported strict detection metrics are
+For $`M`$ accepted matches, $`N_t`$ true particles, and $`N_d`$ detections, the reported strict detection metrics are
 
-$$
-\mathrm{recall}=M/N_t,\qquad \mathrm{precision}=M/N_d.
-\tag{8}
-$$
+**Equation (8)**
 
-For matched diameters $d_i$ and $\hat d_i$, the relative RMSE and population mean bias are
+```math
+\mathrm{recall}=\frac{M}{N_t}, \qquad
+\mathrm{precision}=\frac{M}{N_d}.
+```
 
-$$
-\mathrm{rRMSE}=100\sqrt{\frac{1}{M}\sum_{i=1}^{M}\left(\frac{\hat d_i-d_i}{d_i}\right)^2},\qquad
-B_{\mathrm{pop}}=100\left(\frac{\overline{\hat d}_{\mathrm{all\ detections}}}{\overline d_{\mathrm{all\ truth}}}-1\right).
-\tag{9}
-$$
+For matched diameters $`d_i`$ and $`\hat d_i`$, the relative RMSE and population mean bias are
+
+**Equation (9)**
+
+```math
+\begin{aligned}
+\mathrm{rRMSE} &= 100\sqrt{\frac{1}{M}\sum_{i=1}^{M}\left(\frac{\hat{d}_i-d_i}{d_i}\right)^2}, \\
+B_{\mathrm{pop}} &= 100\left(\frac{\overline{\hat{d}}_{\text{all detections}}}{\overline{d}_{\text{all truth}}}-1\right).
+\end{aligned}
+```
 
 Both are percentages. Population bias includes all detected objects, so missed particles, spurious detections, and merged objects can alter it. Report it alongside recall, precision, matched bias/RMSE, distribution SD/CV, and split/merge counts. With no detections, precision and size errors are undefined (`NaN`), not zero; the run fails qualification. Feret errors are supplementary outputs and do not currently enter the pass criteria.
 
@@ -197,7 +219,7 @@ runFolder = fullfile(pwd, 'outputs', ['rod_' datestr(now,30)]);
 exportRun(result, runFolder);
 ```
 
-For a controlled scan, hold the same sample, attenuation, blur, and analysis settings fixed. The default grid contains doses `[100 500 2000 10000]` electrons/nm$^2$ and pixel sizes `[0.16 0.2 0.4 0.8]` nm/pixel. With three independent noise repeats, this is 48 runs per sample. `runSweep` always enables Poisson noise and records each noise seed. To increase the number of repeats and export the tables:
+For a controlled scan, hold the same sample, attenuation, blur, and analysis settings fixed. The default grid contains doses `[100 500 2000 10000]` electrons/nm<sup>2</sup> and pixel sizes `[0.16 0.2 0.4 0.8]` nm/pixel. With three independent noise repeats, this is 48 runs per sample. `runSweep` always enables Poisson noise and records each noise seed. To increase the number of repeats and export the tables:
 
 ```matlab
 cfg.sweep.repeats = 10;    % 160 runs for the default grid
@@ -240,27 +262,27 @@ The project contains separate MATLAB records reporting **12/12 baseline checks**
 
 | Check | Analytical/reference value | Recorded result | Interpretation |
 | :--- | :--- | :--- | :--- |
-| Sphere volume from integrated thickness | $4\pi(3.5\ \mathrm{nm})^3/3$ | Relative error $1.453\times10^{-6}$ | Thickness integration agrees with solid geometry |
-| Supersampling convergence at $p=0.4$ nm | $q=16$ numerical reference | RMS differences: $9.3513\times10^{-5}$ at $q=4$; $2.6971\times10^{-5}$ at $q=8$ | Finer integration reduces error; $q=16$ is not exact truth |
-| Sphere forward-image fixture | Independent Python implementation | Maximum absolute difference $1.693\times10^{-7}$ | Agreement between two implementations of the same model |
-| Four-shape forward-image fixture | Independent Python implementation | Maximum absolute difference $2.9938\times10^{-7}$ | Added geometries propagate consistently through image formation |
+| Sphere volume from integrated thickness | $`4\pi(3.5\ \mathrm{nm})^3/3`$ | Relative error $`1.453\times10^{-6}`$ | Thickness integration agrees with solid geometry |
+| Supersampling convergence at $`p=0.4`$ nm | $`q=16`$ numerical reference | RMS differences: $`9.3513\times10^{-5}`$ at $`q=4`$; $`2.6971\times10^{-5}`$ at $`q=8`$ | Finer integration reduces error; $`q=16`$ is not exact truth |
+| Sphere forward-image fixture | Independent Python implementation | Maximum absolute difference $`1.693\times10^{-7}`$ | Agreement between two implementations of the same model |
+| Four-shape forward-image fixture | Independent Python implementation | Maximum absolute difference $`2.9938\times10^{-7}`$ | Added geometries propagate consistently through image formation |
 | Uniform-field Poisson counts | Mean = variance = 36 electrons/pixel | Mean 36.0087; variance 35.8739 | Consistent with the stipulated Poisson model in a 400-by-400-pixel sample |
-| Raster-circle measurement at $p=0.05$ nm | $d_A=7$ nm | 6.99686 nm | Approximately -0.0449% pixelization error, without segmentation |
+| Raster-circle measurement at $`p=0.05`$ nm | $`d_A=7`$ nm | 6.99686 nm | Approximately -0.0449% pixelization error, without segmentation |
 | Fixed-threshold sphere benchmark | Eq. (7): 6.63481 nm | 6.63061 nm | About -0.0633% relative to analytical prediction |
 
 Other passing checks cover zero attenuation, deterministic sample/noise generation, preservation of the caller's RNG state, object-association edge cases, empty images, impossible packing, crop coordinates, checkpoint resume, shape rotation, and the sphere limit of unit-aspect-ratio ellipsoids and rods. Independent numerical agreement verifies implementation; it does not validate these physical assumptions against an experimental microscope.
 
 ### B. A systematic bias remains without noise
 
-For $R=3.5$ nm, $\mu=0.10$ nm$^{-1}$, and contrast cutoff $C_*=0.20$, Eq. (7) predicts 6.63481 nm, or **5.22% below the true diameter**. MATLAB returns 6.63061 nm with $p=0.05$ nm and $q=8$. The small numerical discrepancy is consistent with finite pixel sampling. The main 5% size deficit is instead a boundary-definition effect. Increasing electron dose alone cannot remove this particular noise-free threshold bias.
+For $`R=3.5`$ nm, $`\mu=0.10`$ nm<sup>-1</sup>, and contrast cutoff $`C_*=0.20`$, Eq. (7) predicts 6.63481 nm, or **5.22% below the true diameter**. MATLAB returns 6.63061 nm with $`p=0.05`$ nm and $`q=8`$. The small numerical discrepancy is consistent with finite pixel sampling. The main 5% size deficit is instead a boundary-definition effect. Increasing electron dose alone cannot remove this particular noise-free threshold bias.
 
 ![Analytical threshold benchmark and supersampling convergence](docs/scientific/figures/figure_2_validation.png)
 
-**FIG. 2.** (a) Analytical radial contrast of a 7 nm sphere with no blur or noise. The 0.20 cutoff selects radius 3.31740 nm, smaller than the geometric radius of 3.5 nm. (b) Recorded MATLAB RMS transmission differences relative to a $q=16$ image for a 7 nm sphere at $p=0.4$ nm and $\sigma_b=0.25$ nm. Values are taken from `matlab_validation.csv`; the line connects two tested supersampling factors and does not imply a fitted convergence law. Original figure.
+**FIG. 2.** (a) Analytical radial contrast of a 7 nm sphere with no blur or noise. The 0.20 cutoff selects radius 3.31740 nm, smaller than the geometric radius of 3.5 nm. (b) Recorded MATLAB RMS transmission differences relative to a $`q=16`$ image for a 7 nm sphere at $`p=0.4`$ nm and $`\sigma_b=0.25`$ nm. Values are taken from `matlab_validation.csv`; the line connects two tested supersampling factors and does not imply a fitted convergence law. Original figure.
 
 ### C. Morphology and raster metrology
 
-The morphology test compares an obliquely oriented rod against its continuous geometric dimensions. The exported fixture uses $d_A=7$ nm, $\eta=3$, angle 37 degrees, and $p=0.05$ nm.
+The morphology test compares an obliquely oriented rod against its continuous geometric dimensions. The exported fixture uses $`d_A=7`$ nm, $`\eta=3`$, angle 37 degrees, and $`p=0.05`$ nm.
 
 **Table V. Rod measurements from the saved MATLAB identity-mask fixture.** The test deliberately supplies the truth raster as the detection labels; this evaluates geometry measurement, matching, and CSV export, **not segmentation accuracy on a noisy image**.
 
@@ -277,9 +299,9 @@ Source: [the exported rod match](docs/scientific/data/rod_identity_matches.csv).
 
 ![Same sphere population under three dose and pixel-size conditions](docs/scientific/figures/figure_3_conditions.png)
 
-**FIG. 3.** Independent forward-model illustration using the same 25 spheres in an 80 nm field, sampled from a 7 nm mean/15% CV population with seed 42. Panels use (a) 2000 electrons/nm$^2$ and 0.2 nm/pixel, (b) 50 electrons/nm$^2$ and 0.2 nm/pixel, and (c) 2000 electrons/nm$^2$ and 0.8 nm/pixel. All use $\mu=0.10$ nm$^{-1}$, $T_b=0.9$, $\sigma_b=0.25$ nm, and $q=4$, with noise seeds 100-102. Images use the same display scale, 0-1.25. This original illustration uses the independent implementation and does not report MATLAB segmentation performance.
+**FIG. 3.** Independent forward-model illustration using the same 25 spheres in an 80 nm field, sampled from a 7 nm mean/15% CV population with seed 42. Panels use (a) 2000 electrons/nm<sup>2</sup> and 0.2 nm/pixel, (b) 50 electrons/nm<sup>2</sup> and 0.2 nm/pixel, and (c) 2000 electrons/nm<sup>2</sup> and 0.8 nm/pixel. All use $`\mu=0.10`$ nm<sup>-1</sup>, $`T_b=0.9`$, $`\sigma_b=0.25`$ nm, and $`q=4`$, with noise seeds 100-102. Images use the same display scale, 0-1.25. This original illustration uses the independent implementation and does not report MATLAB segmentation performance.
 
-At $p=0.2$ nm, background pixels contain 72 expected electrons at dose 2000 and 1.8 at dose 50. The corresponding ideal relative count noise is 11.8% and 74.5%. At $p=0.8$ nm and dose 2000, the background expectation increases to 1152 electrons and the relative count noise falls to 2.95%, but a 7 nm particle spans only 8.75 pixels instead of 35. These values follow from Eq. (5); they are not measured diameter uncertainties.
+At $`p=0.2`$ nm, background pixels contain 72 expected electrons at dose 2000 and 1.8 at dose 50. The corresponding ideal relative count noise is 11.8% and 74.5%. At $`p=0.8`$ nm and dose 2000, the background expectation increases to 1152 electrons and the relative count noise falls to 2.95%, but a 7 nm particle spans only 8.75 pixels instead of 35. These values follow from Eq. (5); they are not measured diameter uncertainties.
 
 The available tests establish mathematical consistency and functioning software paths. They do not yet provide full bias/RMSE/detection maps over the default scan or an experimentally validated optimum. The scan described in Sec. III E is the required next measurement for a quantitative recommendation. A setting with visually smooth images may still fail the size or detection gates.
 
@@ -287,7 +309,7 @@ The available tests establish mathematical consistency and functioning software 
 
 ### A. Model and implementation limitations
 
-The effective transmission model neglects lattice contrast, diffraction, coherent phase contrast, multiple-scattering details, support-film texture, contamination, charging, and beam-induced changes. It does not map accelerating voltage or aperture settings to $\mu$, or defocus and aberrations to a PSF. Real detector gain, read noise, MTF, and DQE are also absent [4]. Therefore, increasing dose carries no modeled radiation-damage penalty; an unrestricted dose optimum would not be physically meaningful.
+The effective transmission model neglects lattice contrast, diffraction, coherent phase contrast, multiple-scattering details, support-film texture, contamination, charging, and beam-induced changes. It does not map accelerating voltage or aperture settings to $`\mu`$, or defocus and aberrations to a PSF. Real detector gain, read noise, MTF, and DQE are also absent [4]. Therefore, increasing dose carries no modeled radiation-damage penalty; an unrestricted dose optimum would not be physically meaningful.
 
 The sample model excludes projected overlaps and out-of-plane tilt. Ellipsoids and rods lie in-plane; hexagonal plates are face-on. Its size distribution is a distribution of projected area-equivalent diameters, not volumes or hydrodynamic sizes. Comparing morphologies at equal area also changes thickness and volume, so differences cannot be attributed to boundary shape alone. Conservative packing and a finite field further restrict the simulated population.
 
@@ -297,12 +319,13 @@ Thresholding, filtering, morphology, and watershed can introduce size-dependent 
 
 Noise repeats quantify random imaging variability for one specimen. Independent specimen seeds are needed to examine variation in sampled sizes and arrangements. For independent, unbiased particle measurements, the ideal standard error of a sample mean scales as
 
-$$
-\mathrm{SE}(\overline d)\approx s_d/\sqrt{n},
-\tag{10}
-$$
+**Equation (10)**
 
-where $s_d$ is the sample standard deviation and $n$ the number of particles. This sampling relation does not correct threshold bias, missed-particle selection, or correlated measurement errors, and the current app does not claim confidence-interval coverage from it.
+```math
+\mathrm{SE}(\overline{d})\approx\frac{s_d}{\sqrt{n}}.
+```
+
+where $`s_d`$ is the sample standard deviation and $`n`$ the number of particles. This sampling relation does not correct threshold bias, missed-particle selection, or correlated measurement errors, and the current app does not claim confidence-interval coverage from it.
 
 The next study should complete dose-pixel scans with frozen analysis settings, add independent sample seeds, and report both between-noise and between-sample variability. Separate scans over blur, effective attenuation, and morphology would identify which factors change the qualifying region. Subsequent experimental work should calibrate pixel scale, background, attenuation, and detector response using a reference specimen, then test predictions on held-out real TEM images. Modeling tilted particles, realistic backgrounds, overlaps, and detector transfer should precede any claim of general instrument recommendations. Coherent/multislice image formation would be a further extension for specimens dominated by phase or diffraction contrast.
 
